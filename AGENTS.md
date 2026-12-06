@@ -25,6 +25,10 @@ El backend trabaja con:
 - Sequelize ORM versión 6.
 - Sequelize CLI.
 
+Tecnologías propuestas:
+- Frontend: React + Vite.
+- Estilos: Tailwind CSS.
+
 Antes de ejecutar comandos o modificar dependencias, revisa
 `package.json`, `src/config/config.js`, `src/config/database.js` y la
 estructura real del repositorio. No supongas que existen scripts, paquetes
@@ -316,6 +320,11 @@ Conserva la convención de autenticación existente. En el código conocido,
 los controladores obtienen el identificador mediante
 `req.usuario?.id`; no lo cambies a `req.user` sin revisar el middleware
 de autenticación.
+
+El registro público de usuarios asigna automáticamente el rol `OPERARIO`;
+no aceptes un rol enviado por el cliente en esa ruta. La consulta de roles y
+la creación de usuarios con un rol seleccionado son operaciones exclusivas
+de `ADMINISTRADOR`. Nunca devuelvas el hash de contraseña en respuestas.
 
 ## 9. Pruebas y forma de trabajo
 

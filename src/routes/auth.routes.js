@@ -8,9 +8,35 @@ const router = express.Router();
 
 const authController = require('../controllers/auth.controller');
 const { authenticateToken, authorizeRoles } = require('../middlewares/auth.middleware');
+const {
+    validarLogin,
+    validarRegistro,
+    validarCreacionAdministrativa,
+} = require('../validators/auth.validator');
 
-router.post('/login', authController.login);
+router.post('/login', validarLogin, authController.login);
+router.post('/register', validarRegistro, authController.registrar);
 router.get('/me', authenticateToken, authController.getCurrentUser);
+
+router.get(
+    '/roles',
+    authenticateToken,
+    authorizeRoles('ADMINISTRADOR'),
+    authController.obtenerRoles
+);
+router.get(
+    '/users',
+    authenticateToken,
+    authorizeRoles('ADMINISTRADOR'),
+    authController.obtenerUsuarios
+);
+router.post(
+    '/users',
+    authenticateToken,
+    authorizeRoles('ADMINISTRADOR'),
+    validarCreacionAdministrativa,
+    authController.crearUsuarioAdministrativo
+);
 
 router.get(
     '/admin-test',
