@@ -1,18 +1,12 @@
 # AGENTS.md — Bodega PROMAR
 
-Este archivo define las instrucciones para asistentes de programación y
-agentes de código que trabajen en el proyecto **Bodega PROMAR**, un
-sistema de inventario y organización de materiales de melamina.
+Este archivo define las instrucciones para asistentes de programación y agentes de código que trabajen en el proyecto **Bodega PROMAR**, un sistema de inventario y organización de materiales de melamina.
 
 ## 1. Objetivo del proyecto
 
-Desarrollar un sistema para controlar los materiales almacenados en la
-bodega, sus ubicaciones, existencias, reservas y movimientos. El sistema
-debe permitir registrar entradas, traslados entre ubicaciones, salidas
-hacia máquinas de corte y retornos posteriores al proceso de corte.
+Desarrollar un sistema para controlar los materiales almacenados en la bodega, sus ubicaciones, existencias, reservas y movimientos. El sistema debe permitir registrar entradas, traslados entre ubicaciones, salidas hacia máquinas de corte y retornos posteriores al proceso de corte.
 
-Prioriza la integridad del inventario, la trazabilidad de cada operación
-y una implementación sencilla de mantener.
+Prioriza la integridad del inventario, la trazabilidad de cada operacióny una implementación sencilla de mantener.
 
 ## 2. Tecnologías
 
