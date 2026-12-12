@@ -1,21 +1,32 @@
 /** Repositorio para manejar las operaciones relacionadas con los niveles en la base de datos. **/
 
-const { Nivel, Estante } = require('../models');
+const { Nivel, Estante, Zona } = require('../models');
+
+const incluirUbicacion = {
+    model: Estante,
+    as: 'estante',
+    attributes: [
+        'id',
+        'codigo',
+        'nombre',
+    ],
+    include: [
+        {
+            model: Zona,
+            as: 'zona',
+            attributes: [
+                'id',
+                'codigo',
+                'nombre',
+            ],
+        },
+    ],
+};
 
 /** Busca todos los niveles en la base de datos. **/
 const findAll = async () => {
     return await Nivel.findAll({
-        include: [
-            {
-                model: Estante,
-                as: 'estante',
-                attributes: [
-                    'id',
-                    'codigo',
-                    'nombre',
-                ],
-            },
-        ],
+        include: [incluirUbicacion],
         order: [
             ['numero', 'ASC'],
         ],
@@ -25,12 +36,7 @@ const findAll = async () => {
 /** Busca un nivel por su ID en la base de datos. **/
 const findById = async (id) => {
     return await Nivel.findByPk(id, {
-        include: [
-            {
-                model: Estante,
-                as: 'estante',
-            },
-        ],
+        include: [incluirUbicacion],
     });
 };
 

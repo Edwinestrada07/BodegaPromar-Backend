@@ -4,6 +4,8 @@ const {
     Nivel,
     MaquinaCorte,
     MovimientoInventario,
+    Estante,
+    Zona,
 } = require('../models');
 
 const obtenerNivel = async (id, transaction) => {
@@ -44,7 +46,50 @@ const obtenerMovimientoConBloqueo = async (id, transaction) => {
 };
 
 const obtenerMovimiento = async (id) => {
-    return await MovimientoInventario.findByPk(id);
+    return await MovimientoInventario.findByPk(id, {
+        include: [
+            {
+                model: Material,
+                as: 'material',
+            },
+            {
+                model: MaquinaCorte,
+                as: 'maquinaCorte',
+            },
+            {
+                model: Nivel,
+                as: 'nivelOrigen',
+                include: [
+                    {
+                        model: Estante,
+                        as: 'estante',
+                        include: [
+                            {
+                                model: Zona,
+                                as: 'zona',
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                model: Nivel,
+                as: 'nivelDestino',
+                include: [
+                    {
+                        model: Estante,
+                        as: 'estante',
+                        include: [
+                            {
+                                model: Zona,
+                                as: 'zona',
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+    });
 };
 
 const obtenerRetornos = async (movimientoSalidaId) => {

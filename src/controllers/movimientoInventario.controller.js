@@ -21,6 +21,31 @@ const obtenerTodos = async (req, res) => {
     }
 };
 
+const obtenerReporteSalidas = async (req, res) => {
+    try {
+        const reporte = await service.obtenerReporteSalidas(
+            req.query.periodo,
+        );
+
+        res.status(200).json({
+            success: true,
+            data: reporte,
+        });
+    } catch (error) {
+        const statusCode = error.statusCode || 500;
+        if (statusCode === 500) {
+            console.error('Error al generar reporte de salidas a corte:', error);
+        }
+
+        res.status(statusCode).json({
+            success: false,
+            message: statusCode === 400
+                ? error.message
+                : 'No fue posible generar el reporte de salidas a corte',
+        });
+    }
+};
+
 /** Controlador para obtener un registro de movimiento de inventario por su ID. **/
 const obtenerPorId = async (req, res) => {
     try {
@@ -45,5 +70,6 @@ const obtenerPorId = async (req, res) => {
 
 module.exports = {
     obtenerTodos,
+    obtenerReporteSalidas,
     obtenerPorId,
 };

@@ -3,6 +3,8 @@ const {
     MovimientoInventario,
     Material,
     Nivel,
+    Estante,
+    Zona,
 } = require('../models');
 
 const incluirRelaciones = [
@@ -19,6 +21,18 @@ const incluirRelaciones = [
     {
         model: Nivel,
         as: 'nivel',
+        include: [
+            {
+                model: Estante,
+                as: 'estante',
+                include: [
+                    {
+                        model: Zona,
+                        as: 'zona',
+                    },
+                ],
+            },
+        ],
     },
 ];
 

@@ -293,7 +293,7 @@ const registrarTraslado = async (data, usuario_id = null) => {
 
         if (cantidad > cantidadDisponible) {
             throw new Error(
-                `Cantidad insuficiente. Disponible: ${cantidadDisponible} planchas`
+                `Cantidad insuficiente. Disponible: ${cantidadDisponible} láminas`
             );
         }
 

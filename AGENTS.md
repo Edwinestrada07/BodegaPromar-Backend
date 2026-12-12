@@ -4,7 +4,7 @@ Este archivo define las instrucciones para asistentes de programación y agentes
 
 ## 1. Objetivo del proyecto
 
-Desarrollar un sistema para controlar los materiales almacenados en la bodega, sus ubicaciones, existencias, reservas y movimientos. El sistema debe permitir registrar entradas, traslados entre ubicaciones, salidas hacia máquinas de corte y retornos posteriores al proceso de corte.
+Desarrollar una plataforma para gestionar los materiales almacenados en Bodega PROMAR, su ubicación, existencias, reservas y trazabilidad, desde la recepción hasta su utilización en los procesos de corte y producción. El sistema debe permitir registrar entradas, traslados, salidas a máquinas SECC, retornos de láminas completas y sobrantes generados durante el corte.
 
 Prioriza la integridad del inventario, la trazabilidad de cada operacióny una implementación sencilla de mantener.
 
@@ -86,17 +86,28 @@ Un material puede tener, según el modelo actual:
 - Estado.
 - Cantidad.
 
-La cantidad se expresa en **planchas/unidades**, no en metros cuadrados
+La cantidad se expresa en **láminas/unidades**, no en metros cuadrados
 ni en volumen.
 
-Los estados funcionales contemplados son:
+La condición funcional del material es distinta de su estado de activación en
+el catálogo. Usa `estado_material` para:
 
 - `NUEVO`
 - `SOBRANTE`
 - `DAÑADO`
 
-No cambies los nombres de enums ni los atributos de los modelos sin
-revisar primero sus migraciones y el impacto en los datos existentes.
+El atributo `estado` del catálogo conserva la activación `ACTIVO`/`INACTIVO`;
+no lo reutilices para expresar condición. Los materiales históricos sin
+clasificación deben permanecer sin clasificar hasta que un usuario autorizado
+los revise; no los marques automáticamente como `NUEVO`.
+
+Los materiales guardan `fecha_compra` cuando se conoce. No supongas que esta
+fecha equivale a una orden de compra o a un costo: compras y costos todavía
+requieren su propio flujo.
+
+No cambies los nombres de enums ni los atributos de los modelos sin revisar
+primero sus migraciones y el impacto en los datos existentes. Cada cambio de
+esquema debe tener una migración aditiva y conservar los datos históricos.
 
 ### 4.2 Ubicaciones de bodega
 
@@ -168,6 +179,13 @@ máquinas. Si se necesita controlar existencias en proceso o asociar
 retornos con una salida específica, diseña una entidad o relación
 adecuada después de revisar los modelos existentes.
 
+La configuración de catálogos, materiales, ubicaciones y máquinas corresponde
+al `ADMINISTRADOR`. Las consultas y las operaciones de bodega deben respetar
+la autenticación existente. No inventes una matriz de permisos para
+`SUPERVISOR` y `OPERARIO` más allá de las reglas expresamente definidas; si se
+requiere restringir operaciones, documenta y acuerda la matriz antes de
+cambiarla.
+
 ## 5. Movimientos de inventario y trazabilidad
 
 La tabla `movimientos_inventario` mantiene el historial de operaciones.
@@ -232,32 +250,37 @@ Usa operaciones de ajuste trazables.
 
 Al implementar estas operaciones, respeta el flujo real:
 
-1. Bodega envía una cantidad de planchas a una máquina `SECC`.
+1. Bodega envía una cantidad de láminas a una máquina `SECC`.
 2. La salida reduce las existencias de la ubicación de origen.
-3. Después del corte, las planchas completas que regresen se reincorporan
-   al inventario.
+3. Después del corte, las láminas completas que regresen se reincorporan
+   al inventario en la ubicación de origen registrada en la salida.
 4. Los retales se registran en la entidad independiente `Retal`, con sus
    dimensiones y ubicación propias, y referencia a la salida que los
-   produjo. Su cantidad cuenta piezas de retal, no planchas del inventario.
+   produjo. Su cantidad cuenta piezas de retal, no láminas del inventario.
 5. El material dañado debe poder identificarse sin confundirlo con un
    sobrante reutilizable.
 
 El módulo inicial de salida/retorno registra salidas de unidades
-disponibles y retornos de planchas completas, enlazando cada retorno a su
+disponibles y retornos de láminas completas, enlazando cada retorno a su
 movimiento `SALIDA_SECC`.
 
 Los retales se registran en una entidad independiente enlazada al
 movimiento de salida y al nivel donde se almacenan. `cantidad` cuenta
-piezas de retal de las mismas dimensiones, no planchas: no se suma al
-inventario de planchas ni se registra como una cantidad de movimiento de
-planchas. Distingue los estados `REUTILIZABLE` y `DAÑADO`.
+piezas de retal de las mismas dimensiones, no láminas: no se suma al
+inventario de láminas ni se registra como una cantidad de movimiento de
+láminas. Distingue los estados `REUTILIZABLE` y `DAÑADO`.
 
-El registro de planchas completas dañadas requiere definir un flujo aparte.
+El registro de láminas completas dañadas requiere definir un flujo aparte.
 
 No implementes retornos que no puedan asociarse de forma coherente con la
 salida correspondiente cuando esa trazabilidad sea necesaria. Antes de
 diseñar esa asociación, inspecciona los modelos, migraciones y flujo actual
 y explica las alternativas.
+
+El esquema actual conserva los retales en una entidad separada y enlazada a
+la salida. No los sumes al inventario de láminas ni los presentes como
+reutilizables para nuevas operaciones hasta que exista un flujo de consumo o
+conversión a material e inventario con trazabilidad.
 
 ## 7. Transacciones, concurrencia e integridad
 
@@ -375,9 +398,32 @@ No declares una funcionalidad terminada solo porque el endpoint responde
 - No introduzcas abstracciones, patrones o dependencias innecesarias.
 - No reformatees archivos completos si el cambio solicitado es pequeño.
 
+## 11.1 Frontend
+
+El frontend actual usa React, Vite, JavaScript, React Router, Axios y Tailwind
+CSS. Conserva su organización por capas:
+
+```text
+pages → components/hooks/context → services → API
+```
+
+- Usa el cliente Axios configurado, que agrega el token Bearer desde
+  `sessionStorage`.
+- Centraliza llamadas HTTP en `src/services`; no llames Axios directamente
+  desde páginas o componentes.
+- Mantén la sesión y autorización de rutas en el contexto/hooks existentes.
+- Las cantidades de láminas se envían como enteros y se presentan con sus
+  unidades. Distingue cantidad física, reservada y disponible.
+- Los selectores de materiales, niveles y máquinas deben usar los catálogos
+  reales de la API. No codifiques UUID ni asumas que todos los registros están
+  activos.
+- Muestra errores de API sin ocultarlos y recarga los datos después de una
+  operación exitosa.
+- No crees funcionalidades de interfaz para endpoints que no existan.
+
 ## 12. Alcance funcional previsto
 
-Entre las funcionalidades contempladas para el sistema están:
+El alcance funcional de referencia incluye:
 
 - Catálogos de tipos de material, colores y texturas.
 - Gestión de materiales e inventarios.
@@ -388,7 +434,10 @@ Entre las funcionalidades contempladas para el sistema están:
 - Registro de retales reutilizables y materiales dañados.
 - Roles de Administrador, Supervisor y Operario.
 - Alertas de bajo inventario: material con menos de 5 unidades.
-- En fases posteriores: compras, códigos QR, estadísticas y dashboard.
+- Proyectos, órdenes de corte, producción y entrega.
+- Consultas y reportes de inventario, movimientos y desperdicio.
+- Funcionalidades futuras: compras y proveedores, códigos QR, mapa visual,
+  estadísticas y dashboard gerencial.
 
 Los proyectos y órdenes de corte siguen el flujo conceptual:
 
@@ -398,6 +447,12 @@ Proyecto → Orden de corte → Uso de materiales → Producción → Entrega
 
 No adelantes módulos futuros ni inventes sus tablas o endpoints si la
 tarea actual no los requiere.
+
+La implementación existente no implica que todo el alcance de referencia
+esté terminado. Antes de declarar una función lista, comprueba API, interfaz,
+persistencia y pruebas. Mantén el estado actual y las brechas conocidas en
+[`docs/estado-funcional.md`](./docs/estado-funcional.md); actualiza ese
+documento cuando una entrega cambie el alcance implementado.
 
 ## 13. Instrucción principal para el agente
 

@@ -117,7 +117,7 @@ const registrarSalida = async (data, usuarioId = null) => {
 
         if (cantidad > disponible) {
             throw new Error(
-                `Cantidad insuficiente. Disponible: ${disponible} planchas`
+                `Cantidad insuficiente. Disponible: ${disponible} láminas`
             );
         }
 
@@ -218,6 +218,12 @@ const registrarRetornoCompleto = async (
             );
         }
 
+        if (nivel_destino_id !== salida.nivel_origen_id) {
+            throw new Error(
+                'Las láminas completas deben retornar al nivel de origen de la salida'
+            );
+        }
+
         const retornada =
             await repository.obtenerCantidadRetornada(
                 salida.id,
@@ -227,7 +233,7 @@ const registrarRetornoCompleto = async (
 
         if (cantidad > pendiente) {
             throw new Error(
-                `La cantidad supera las planchas pendientes de retorno: ${pendiente}`
+                `La cantidad supera las láminas pendientes de retorno: ${pendiente}`
             );
         }
 
@@ -281,7 +287,7 @@ const registrarRetornoCompleto = async (
                 usuario_id: usuarioId,
                 observacion:
                     observacion ||
-                    `Retorno de planchas completas de la salida ${salida.codigo}`,
+                    `Retorno de láminas completas de la salida ${salida.codigo}`,
             },
             transaction
         );

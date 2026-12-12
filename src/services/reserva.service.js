@@ -60,7 +60,7 @@ const crear = async (data, usuarioId = null) => {
 
         if (cantidad > disponible) {
             throw new Error(
-                `Cantidad insuficiente. Disponible: ${disponible} planchas`
+                `Cantidad insuficiente. Disponible: ${disponible} láminas`
             );
         }
 

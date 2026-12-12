@@ -70,7 +70,7 @@ const crear = async (data, usuarioId = null) => {
 
         if (!dimensionesEncajan) {
             throw new Error(
-                'Las dimensiones del retal no pueden superar las dimensiones de la plancha de origen'
+                'Las dimensiones del retal no pueden superar las dimensiones de la lámina de origen'
             );
         }
 

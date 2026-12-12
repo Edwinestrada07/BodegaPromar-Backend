@@ -7,6 +7,11 @@ const controller = require('../controllers/movimientoInventario.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
 
 router.get('/', authenticateToken, controller.obtenerTodos);
+router.get(
+    '/reporte-salidas',
+    authenticateToken,
+    controller.obtenerReporteSalidas,
+);
 router.get('/:id', authenticateToken, controller.obtenerPorId);
 
 module.exports = router;

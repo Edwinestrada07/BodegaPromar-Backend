@@ -85,6 +85,8 @@ const findByCaracteristicas = async (data) => {
                 data.largo_mm,
             ancho_mm:
                 data.ancho_mm,
+            estado_material:
+                data.estado_material,
         },
     });
 };

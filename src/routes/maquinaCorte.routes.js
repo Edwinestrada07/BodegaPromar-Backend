@@ -4,11 +4,24 @@ const express = require('express');
 const router = express.Router();
 
 const controller = require('../controllers/maquinaCorte.controller');
-const { authenticateToken } = require('../middlewares/auth.middleware');
+const {
+    authenticateToken,
+    authorizeRoles,
+} = require('../middlewares/auth.middleware');
 
 router.get('/', authenticateToken, controller.obtenerTodos);
 router.get('/:id', authenticateToken, controller.obtenerPorId);
-router.post('/', authenticateToken, controller.crear);
-router.put('/:id', authenticateToken, controller.actualizar);
+router.post(
+    '/',
+    authenticateToken,
+    authorizeRoles('ADMINISTRADOR'),
+    controller.crear
+);
+router.put(
+    '/:id',
+    authenticateToken,
+    authorizeRoles('ADMINISTRADOR'),
+    controller.actualizar
+);
 
 module.exports = router;

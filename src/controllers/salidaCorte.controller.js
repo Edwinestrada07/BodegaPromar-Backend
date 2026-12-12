@@ -50,7 +50,7 @@ const registrarRetornoCompleto = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: 'Retorno de planchas completas registrado correctamente',
+            message: 'Retorno de láminas completas registrado correctamente',
             data: resultado,
         });
     } catch (error) {

@@ -176,7 +176,7 @@ const ajustarNegativo = async (data, usuarioId = null) => {
 
         if (cantidad > cantidadDisponible) {
             throw new Error(
-                `Cantidad insuficiente. Disponible: ${cantidadDisponible} planchas`
+                `Cantidad insuficiente. Disponible: ${cantidadDisponible} láminas`
             );
         }
 

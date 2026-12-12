@@ -50,6 +50,20 @@ const Material = sequelize.define(
             allowNull: false,
         },
 
+        fecha_compra: {
+            type: DataTypes.DATEONLY,
+            allowNull: true,
+        },
+
+        estado_material: {
+            type: DataTypes.ENUM(
+                'NUEVO',
+                'SOBRANTE',
+                'DAÑADO'
+            ),
+            allowNull: true,
+        },
+
         estado: {
             type: DataTypes.ENUM(
                 'ACTIVO',
