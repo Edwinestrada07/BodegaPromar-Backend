@@ -4,6 +4,7 @@ const express = require('express');
 const router = express.Router();
 
 const controller = require('../controllers/color.controller');
+const { subirImagenColor } = require('../middlewares/colorImage.middleware');
 const {
     authenticateToken,
     authorizeRoles,
@@ -15,12 +16,14 @@ router.post(
     '/',
     authenticateToken,
     authorizeRoles('ADMINISTRADOR'),
+    subirImagenColor,
     controller.crear
 );
 router.put(
     '/:id',
     authenticateToken,
     authorizeRoles('ADMINISTRADOR'),
+    subirImagenColor,
     controller.actualizar
 );
 

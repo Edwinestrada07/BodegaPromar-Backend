@@ -42,6 +42,7 @@ const crear = async (data) => {
         codigo: codigo.toUpperCase(),
         nombre,
         descripcion: data.descripcion || null,
+        imagen_url: data.imagen_url || null,
         estado: data.estado || 'ACTIVO',
     });
 };

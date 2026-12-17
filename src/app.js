@@ -7,6 +7,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const path = require('node:path');
 
 const authRoutes = require('./routes/auth.routes');
 const zonaRoutes = require('./routes/zona.routes');
@@ -33,6 +34,17 @@ app.use(express.json());
 app.use(express.urlencoded({
     extended: true,
 }));
+
+app.use(
+    '/uploads/colores',
+    express.static(path.join(__dirname, '..', 'uploads', 'colores'), {
+        dotfiles: 'deny',
+        index: false,
+        setHeaders(res) {
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+        },
+    })
+);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/zonas', zonaRoutes);

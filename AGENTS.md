@@ -82,9 +82,14 @@ Un material puede tener, según el modelo actual:
 - Textura.
 - Espesor en milímetros.
 - Largo y ancho.
-- Fecha de compra.
 - Estado.
 - Cantidad.
+
+La fecha de compra corresponde a cada entrada, no al material: un mismo
+material puede ingresar en fechas distintas. Regístrala en el movimiento
+`ENTRADA`; el campo histórico `materiales.fecha_compra` se conserva por
+compatibilidad y no debe sobrescribirse ni eliminarse sin una migración y
+revisión de datos.
 
 La cantidad se expresa en **láminas/unidades**, no en metros cuadrados
 ni en volumen.
@@ -101,9 +106,11 @@ no lo reutilices para expresar condición. Los materiales históricos sin
 clasificación deben permanecer sin clasificar hasta que un usuario autorizado
 los revise; no los marques automáticamente como `NUEVO`.
 
-Los materiales guardan `fecha_compra` cuando se conoce. No supongas que esta
-fecha equivale a una orden de compra o a un costo: compras y costos todavía
-requieren su propio flujo.
+El campo histórico `materiales.fecha_compra` se conserva por compatibilidad;
+no representa las entradas actuales ni debe sobrescribirse o eliminarse sin
+revisar los datos existentes. La fecha de cada entrada se almacena en su
+movimiento `ENTRADA`. No supongas que esa fecha equivale a una orden de compra
+o a un costo: compras y costos todavía requieren su propio flujo.
 
 No cambies los nombres de enums ni los atributos de los modelos sin revisar
 primero sus migraciones y el impacto en los datos existentes. Cada cambio de
@@ -221,13 +228,14 @@ Usa operaciones de ajuste trazables.
 
 ### Entrada
 
-- Requiere material, nivel de destino y cantidad.
+- Requiere material, nivel de destino, cantidad y fecha de compra.
 - Verifica que material y nivel existan.
 - Respeta el estado del nivel según las reglas ya implementadas.
 - Si ya existe inventario para ese material y nivel, incrementa la
   cantidad del registro existente.
 - Si no existe, crea el registro.
-- Registra un movimiento `ENTRADA`.
+- Registra un movimiento `ENTRADA` con la fecha de compra, dentro de la
+  misma transacción que la actualización del inventario.
 
 ### Traslado
 

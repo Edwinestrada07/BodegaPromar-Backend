@@ -13,16 +13,18 @@ láminas completas, retales y consulta de movimientos están implementados en
 el backend y tienen pantallas en el frontend. Se completaron dos brechas
 durante esta revisión:
 
-- Materiales ahora contemplan `fecha_compra` y una condición funcional
-  (`NUEVO`, `SOBRANTE`, `DAÑADO`) separada de `estado` (`ACTIVO`/`INACTIVO`).
+- Materiales contemplan una condición funcional (`NUEVO`, `SOBRANTE`,
+  `DAÑADO`) separada de `estado` (`ACTIVO`/`INACTIVO`); la fecha de compra se
+  captura por cada entrada para conservar compras repetidas del mismo material.
 - Un retorno de láminas completas queda restringido al nivel de origen de
   su salida de corte.
 - El frontend incorpora mantenimiento de materiales, estructura de bodega y
   catálogos, limitado a usuarios con rol `ADMINISTRADOR`.
 
-La migración de materiales todavía debe aplicarse a cada base de datos y
-verificarse. Los proyectos, órdenes de corte, producción, entrega y reportes
-gerenciales no están implementados.
+Las migraciones de materiales, imágenes de color y fecha en movimientos están
+aplicadas y verificadas en la base de desarrollo configurada; deben aplicarse
+también en cada entorno restante. Los proyectos, órdenes de corte, producción,
+entrega y reportes gerenciales no están implementados.
 
 ## Estado por funcionalidad
 
@@ -30,16 +32,16 @@ gerenciales no están implementados.
 |---|---|---|---|
 | Autenticación | Login, registro, sesión actual y gestión administrativa de usuarios/roles. | Login, registro y administración de usuarios. | Implementado. El registro público asigna `OPERARIO`. |
 | Roles | Seeder de `ADMINISTRADOR`, `SUPERVISOR` y `OPERARIO`. La administración de usuarios está restringida a administrador. | Rutas y pantallas administrativas restringidas por rol. | Parcial. La escritura de materiales, ubicaciones, máquinas y catálogos se restringió a administrador. La matriz de permisos para operaciones de supervisor y operario todavía no está definida de forma integral; las rutas operativas protegidas solo exigen autenticación. |
-| Materiales | Consulta, alta y actualización. Se añadieron `fecha_compra` y `estado_material`; se conserva `estado` para activar/desactivar el registro. | Nueva página de alta, consulta, actualización y clasificación. | Implementado en código. Los registros existentes conservan condición nula para no presumir que son `NUEVO`; un administrador debe clasificarlos. La fecha de compra es obligatoria para nuevas altas. |
-| Catálogos de material | Consulta, alta y actualización de tipos, colores y texturas. | Alta, consulta, edición y desactivación desde configuración administrativa. | Implementado para los campos actualmente modelados. |
+| Materiales | Consulta, alta y actualización. `estado_material` guarda la condición; `fecha_compra` queda como campo histórico nullable. | Alta, consulta, actualización y clasificación; dimensiones visibles como Largo × Ancho × Espesor (mm), sin fecha de compra en el catálogo. | Implementado en código. Los registros existentes conservan condición nula para no presumir que son `NUEVO`; un administrador debe clasificarlos. |
+| Catálogos de material | Consulta, alta y actualización de tipos, colores y texturas. Colores admiten carga multipart de imagen. | Alta, consulta, edición y desactivación desde configuración; la tabla de colores ofrece vista previa de imagen. | Implementado en código. Aplicar `20261216170000-add-color-image`; los archivos se almacenan bajo `uploads/colores`. |
 | Zonas, estantes y niveles | Consulta, estructura anidada, alta y actualización. | Nueva pantalla de alta, consulta, edición y desactivación. | Implementado. No se asigna compatibilidad de materiales a niveles. |
 | Máquinas de corte | CRUD de máquinas; el seeder contiene SECC 1 a SECC 4. | Consulta y selección en corte; mantenimiento administrativo desde configuración. | Implementado. |
-| Inventario y cantidades | Consulta por material/nivel; entrada y traslado con movimientos; reservas separadas de cantidad física. | Resumen e inventario muestran cantidad física, reservada y disponible; entradas y traslados tienen formulario. | Implementado para entradas y traslados. Los ajustes positivo/negativo existen en API, pero aún no tienen pantalla en el frontend. |
+| Inventario y cantidades | Consulta por material/nivel; entrada con fecha de compra por movimiento y traslado; reservas separadas de cantidad física. | Resumen e inventario muestran cantidad física, reservada y disponible; el formulario de entrada solicita fecha de compra. | Implementado para entradas y traslados. Los ajustes positivo/negativo existen en API, pero aún no tienen pantalla en el frontend. |
 | Reservas | Crear, consultar, liberar parcialmente, cancelar y consumir; el consumo de reserva registra salida a corte. | Formulario, listado y acciones de liberación/cancelación/consumo. | Implementado en código. |
 | Salida a corte | Descuenta inventario disponible y registra `SALIDA_SECC` con máquina, origen y usuario. | Formulario para SECC 1 a SECC 4. | Implementado en código. |
 | Retorno de láminas completas | Retornos parciales enlazados a su salida y limitados a la cantidad pendiente. Ahora exige el nivel de origen de la salida. | La ubicación de origen se selecciona y bloquea como destino de retorno. | Implementado en código; probar con Postman y comprobar persistencia. |
 | Retales | Registro y consulta en entidad separada, enlazada a salida, ubicación y dimensiones; estado `REUTILIZABLE` o `DAÑADO`. | Formulario y listado de retales. | Implementado como registro trazable. Los retales no se convierten en materiales/inventario ni pueden reservarse, trasladarse o enviarse a corte desde este flujo. |
-| Movimientos | Consulta de historial y por ID. No hay CRUD ordinario de movimientos. | Historial de solo consulta con filtro por tipo. | Implementado. |
+| Movimientos | Consulta de historial y por ID. No hay CRUD ordinario de movimientos; las entradas conservan su fecha de compra. | Historial de solo consulta con filtro por tipo y fecha de compra visible para entradas. | Implementado. |
 | Alertas | No hay endpoint específico de alertas. | El dashboard cuenta ubicaciones con disponibilidad inferior a 5. | Parcial: no lista alertas accionables por material ni consolida existencias del mismo material entre ubicaciones. |
 | Proyectos y órdenes de corte | No hay modelos, migraciones ni rutas de proyecto, cliente u orden. | No hay páginas. | Pendiente. |
 | Producción y entrega | No hay entidades ni endpoints para producción, cierre o entrega de trabajos. | No hay páginas. | Pendiente. |
@@ -49,18 +51,27 @@ gerenciales no están implementados.
 
 ## Cambios realizados en esta revisión
 
-### Datos de materiales
+### Datos de materiales y fechas de entrada
 
-- Se añadieron los campos `fecha_compra` y `estado_material` al modelo.
+- Se añadieron los campos `fecha_compra` y `estado_material` al modelo
+  Material mediante la migración `src/migrations/20261208230000-add-material-condition-and-purchase-date.js`.
 - La migración `src/migrations/20261208230000-add-material-condition-and-purchase-date.js`
   agrega ambos campos y actualiza la unicidad para distinguir variantes por
   condición.
 - Los registros existentes reciben `NULL` en ambos campos: no se inventa una
-  fecha ni se les asigna condición. La creación nueva valida fecha
-  `YYYY-MM-DD` y condición permitida; si no se envía condición, el servicio
-  asigna `NUEVO`.
-- El frontend incorpora la página `AdminMaterialsPage` y muestra la condición
-  en las etiquetas de material.
+  fecha ni se les asigna condición. Si el campo histórico
+  `materiales.fecha_compra` se envía al servicio, se valida, pero ya no es
+  obligatorio para crear materiales.
+- Cada entrada nueva exige una fecha `YYYY-MM-DD` y la persiste en
+  `movimientos_inventario.fecha_compra` junto con el movimiento `ENTRADA`.
+  La migración aditiva `src/migrations/20261216180000-add-purchase-date-to-movements.js`
+  permite mantener `NULL` para los movimientos históricos. La fecha del
+  catálogo ya no se captura ni se muestra en su pantalla.
+- El catálogo presenta las dimensiones como Largo × Ancho × Espesor (mm).
+- La creación de materiales valida la condición permitida; si no se envía,
+  el servicio asigna `NUEVO`.
+- El frontend incorpora la página `AdminMaterialsPage` para alta, consulta,
+  actualización y clasificación.
 - Las escrituras de materiales, catálogos, ubicaciones y máquinas requieren
   token de administrador en las rutas de backend.
 
@@ -84,6 +95,21 @@ gerenciales no están implementados.
 - El Dashboard incorpora selectores de semana y mes, totales y barras de
   distribución por máquina. El reporte es de solo lectura y no requiere
   migración.
+
+### Imágenes de colores
+
+- Los colores tienen una columna nullable `imagen_url`; la migración
+  `20261216170000-add-color-image.js` conserva los colores existentes.
+- Administradores pueden cargar imágenes JPG, PNG o WebP de hasta 5 MB al
+  crear o actualizar un color. El backend verifica el tipo y la firma del
+  archivo y guarda la ruta en PostgreSQL; el archivo se guarda en
+  `uploads/colores` con un nombre UUID.
+- Los archivos están disponibles en `/uploads/colores/<nombre-seguro>` para
+  su visualización desde el navegador. La carpeta debe persistir y estar
+  incluida en los respaldos; no se guarda el archivo en PostgreSQL ni se
+  sincroniza entre instancias automáticamente.
+- La pantalla administrativa de colores muestra «Ver» cuando existe imagen
+  y abre una vista ampliada. Al editar, se puede conservar la imagen actual.
 
 ### Interfaz de configuración
 
@@ -151,6 +177,9 @@ gerenciales no están implementados.
   prueba alta/edición de materiales, permisos de administrador y retornos a
   la ubicación correcta e incorrecta. Para el retorno inválido, confirma que
   no se alteraron inventario ni movimientos.
+- Para habilitar imágenes de colores, aplica la migración
+  `20261216170000-add-color-image.js` y configura almacenamiento persistente
+  y respaldo de `uploads/colores` en cada entorno.
 - El `down` de la migración restablece la restricción histórica por
   características. Si ya se crearon materiales con dimensiones iguales y
   distintas condiciones, PostgreSQL puede rechazar ese rollback hasta que se

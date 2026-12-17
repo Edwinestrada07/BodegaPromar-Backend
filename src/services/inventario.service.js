@@ -6,6 +6,7 @@
 const sequelize = require('../config/database');
 const inventarioRepository = require('../repositories/inventario.repository');
 const movimientoRepository = require('../repositories/movimientoInventario.repository');
+const validarFechaCompra = require('../utils/validarFechaCompra');
 
 const crypto = require('crypto');
 
@@ -46,6 +47,7 @@ const registrarEntrada = async (data, usuario_id = null) => {
         material_id,
         cantidad,
         nivel_destino_id,
+        fecha_compra,
         observacion
     } = data;
 
@@ -62,6 +64,12 @@ const registrarEntrada = async (data, usuario_id = null) => {
             'La cantidad debe ser un número entero mayor que cero'
         );
     }
+
+    if (!fecha_compra) {
+        throw new Error('La fecha de compra es obligatoria para registrar una entrada');
+    }
+
+    validarFechaCompra(fecha_compra);
 
     // 2. Iniciar transacción
 
@@ -155,6 +163,7 @@ const registrarEntrada = async (data, usuario_id = null) => {
                 tipo_movimiento: 'ENTRADA',
                 material_id,
                 cantidad,
+                fecha_compra,
                 nivel_origen_id: null,
                 nivel_destino_id,
                 maquina_corte_id: null,
@@ -174,7 +183,8 @@ const registrarEntrada = async (data, usuario_id = null) => {
                 id: movimientoId,
                 codigo: codigoMovimiento,
                 tipo_movimiento: 'ENTRADA',
-                cantidad
+                cantidad,
+                fecha_compra,
             }
         };
 

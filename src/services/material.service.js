@@ -7,23 +7,9 @@ const materialRepository = require('../repositories/material.repository');
 const tipoMaterialRepository = require('../repositories/tipoMaterial.repository');
 const colorRepository = require('../repositories/color.repository');
 const texturaRepository = require('../repositories/textura.repository');
+const validarFechaCompra = require('../utils/validarFechaCompra');
 
 const ESTADOS_MATERIAL = ['NUEVO', 'SOBRANTE', 'DAÑADO'];
-
-const validarFechaCompra = (fechaCompra) => {
-    if (typeof fechaCompra !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fechaCompra)) {
-        throw new Error('fecha_compra debe tener el formato YYYY-MM-DD');
-    }
-
-    const fecha = new Date(`${fechaCompra}T00:00:00.000Z`);
-
-    if (
-        Number.isNaN(fecha.getTime()) ||
-        fecha.toISOString().slice(0, 10) !== fechaCompra
-    ) {
-        throw new Error('fecha_compra debe ser una fecha válida');
-    }
-};
 
 /* Obtiene todos los materiales de la base de datos. **/
 const obtenerTodos = async () => {
@@ -67,11 +53,9 @@ const crear = async (data) => {
         );
     }
 
-    if (!fecha_compra) {
-        throw new Error('La fecha de compra es obligatoria');
+    if (fecha_compra) {
+        validarFechaCompra(fecha_compra);
     }
-
-    validarFechaCompra(fecha_compra);
 
     if (!ESTADOS_MATERIAL.includes(estado_material)) {
         throw new Error(
@@ -122,7 +106,7 @@ const crear = async (data) => {
         espesor_mm,
         largo_mm,
         ancho_mm,
-        fecha_compra,
+        fecha_compra: fecha_compra || null,
         estado_material,
         estado: 'ACTIVO',
     });

@@ -31,6 +31,11 @@ const Color = sequelize.define(
             allowNull: true,
         },
 
+        imagen_url: {
+            type: DataTypes.STRING(255),
+            allowNull: true,
+        },
+
         estado: {
             type: DataTypes.ENUM(
                 'ACTIVO',

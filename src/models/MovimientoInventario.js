@@ -43,6 +43,11 @@ const MovimientoInventario = sequelize.define(
                 allowNull: false,
             },
 
+            fecha_compra: {
+                type: DataTypes.DATEONLY,
+                allowNull: true,
+            },
+
             nivel_origen_id: {
                 type: DataTypes.UUID,
                 allowNull: true,
